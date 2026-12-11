@@ -1,0 +1,6 @@
+node_modules/
+.vercel/
+.env
+.env.*
+# 비밀 키가 담긴 설정 파일은 커밋하지 않습니다
+js/config.js

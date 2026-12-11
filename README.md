@@ -41,3 +41,20 @@
 - 디자이너 작업은 우선 `css/`, `assets/` 안에서 진행.
 - 기능 수정 시 `js/services`, `js/data`, `js/ui` 단위로 나눠서 커밋.
 - 한 PR에서는 “기능”과 “디자인”을 가능하면 분리.
+
+## 6. 배포 설정과 보안
+
+### Vercel 환경변수
+| 이름 | 용도 | 브라우저 노출 |
+|---|---|---|
+| `SUPABASE_URL` | Supabase 주소 | 됨 (공개용) |
+| `SUPABASE_ANON_KEY` | Supabase 공개 키 | 됨 (공개용, 데이터 보호는 RLS가 담당) |
+| `GEMINI_API_KEY` | Gemini 키 | **안 됨** — `api/ai.js` 서버 함수 안에서만 사용 |
+| `GEMINI_MODELS` | (선택) 쉼표로 구분한 모델 순서 | 안 됨 |
+
+### 규칙
+- 비밀 키는 코드나 `js/` 아래 파일에 넣지 않는다. Vercel 환경변수에만 둔다.
+- AI 호출은 `/api/ai`만 쓴다. 로그인한 사용자의 Supabase 토큰이 있어야 응답한다.
+- DB·AI에서 온 글을 `innerHTML`에 넣을 때는 `escapeHtml()`을 거친다(`js/ui/common.js`).
+- Supabase RLS 정책은 `supabase/rls.sql`. 테이블을 바꾸면 이 파일도 함께 고친다.
+- 로컬에서 돌릴 때는 `vercel dev`를 쓴다(`/api/*` 함수가 함께 떠야 한다).

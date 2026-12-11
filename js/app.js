@@ -6,7 +6,8 @@ import {
   hideLoadingOverlay,
   saveGardenToLocal,
   loadGardenFromLocal,
-  renderGarden
+  renderGarden,
+  escapeHtml
 } from './ui/common.js';
 
 let currentUser = null;
@@ -611,7 +612,7 @@ async function generateRetrospectiveDraft() {
     if (regenBtn) regenBtn.disabled = true;
 
     if (retrospectiveCache.koongyaId === currentDbId && retrospectiveCache.content) {
-      if (targetArea) targetArea.innerHTML = `<div class="insight-box">${retrospectiveCache.content.replace(/\n/g, '<br>')}</div>`;
+      if (targetArea) targetArea.innerHTML = `<div class="insight-box">${escapeHtml(retrospectiveCache.content).replace(/\n/g, '<br>')}</div>`;
       return;
     }
 
@@ -642,7 +643,7 @@ async function generateRetrospectiveDraft() {
     
     // 통합된 UI: 좌측 하단 스트리밍 영역에 정리된 글감 출력
     getEl('dialogue-label').innerText = '정리된 글감';
-    if (targetArea) targetArea.innerHTML = `<div class="insight-box">${retrospectiveText.replace(/\n/g, '<br>')}</div>`;
+    if (targetArea) targetArea.innerHTML = `<div class="insight-box">${escapeHtml(retrospectiveText).replace(/\n/g, '<br>')}</div>`;
 
   } catch (error) {
     console.error('[Retrospective] 에러:', error);
@@ -827,14 +828,15 @@ async function loadArchives() {
     data.forEach((item) => {
       const koongyaData = getKoongyaById(item.koongya_type);
       const imagePath = item.image_path || getKoongyaImagePath(item.koongya_type, 5);
+      const koongyaName = koongyaData ? koongyaData.name : item.koongya_type;
       list.innerHTML += `
                 <div class="archive-item">
                     <div class="polaroid">
-                        <div class="polaroid-image"><img src="${imagePath}" alt="${koongyaData ? koongyaData.name : item.koongya_type} 쿵야" onerror="this.src='${getKoongyaImagePath(item.koongya_type, 5)}'"></div>
+                        <div class="polaroid-image"><img src="${escapeHtml(imagePath)}" alt="${escapeHtml(koongyaName)} 쿵야" data-fallback-src="${escapeHtml(getKoongyaImagePath(item.koongya_type, 5))}" onerror="this.onerror=null; this.src=this.dataset.fallbackSrc"></div>
                         <div class="polaroid-caption">
-                            <p class="archive-question">"${item.core_question}"</p>
-                            <span>${koongyaData ? koongyaData.name : item.koongya_type} - ${new Date(item.graduated_at).toLocaleDateString()}</span>
-                            <div class="archive-diary hidden" style="font-size:0.85rem; background:#f0f0f0; padding:15px; border-radius:10px; margin:15px 0; text-align: left; white-space: pre-wrap; line-height: 1.5; color: #333; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">${item.final_diary || '기록 없음'}</div>
+                            <p class="archive-question">"${escapeHtml(item.core_question)}"</p>
+                            <span>${escapeHtml(koongyaName)} - ${new Date(item.graduated_at).toLocaleDateString()}</span>
+                            <div class="archive-diary hidden" style="font-size:0.85rem; background:#f0f0f0; padding:15px; border-radius:10px; margin:15px 0; text-align: left; white-space: pre-wrap; line-height: 1.5; color: #333; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">${escapeHtml(item.final_diary || '기록 없음')}</div>
                             <button class="view-diary-btn" style="margin-top:10px; padding:6px 12px; font-size:0.8rem; background-color: #8bc34a; color: white; border: none; border-radius: 5px; cursor: pointer; font-family: 'NeoDunggeunmo', 'Galmuri11', sans-serif;" onclick="this.previousElementSibling.classList.toggle('hidden')">마지막 일기 보기</button>
                         </div>
                     </div>

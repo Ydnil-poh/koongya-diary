@@ -37,6 +37,16 @@ export function loadGardenFromLocal(renderGarden) {
   }
 }
 
+// DB·AI에서 온 문자열을 HTML에 넣기 전에 반드시 거칩니다.
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export function renderGarden(data) {
   const cells = document.querySelectorAll('.cell');
   cells.forEach((cell) => {
@@ -56,7 +66,7 @@ export function renderGarden(data) {
       cell.setAttribute('data-koongya-id', koongyaId);
       cell.setAttribute('data-db-id', item.id);
       cell.setAttribute('data-step', item.current_step);
-      cell.innerHTML = `<img src="${imagePath}" class="koongya-sprite" alt="${koongyaId} 쿵야" loading="lazy">`;
+      cell.innerHTML = `<img src="${escapeHtml(imagePath)}" class="koongya-sprite" alt="${escapeHtml(koongyaId)} 쿵야" loading="lazy">`;
     }
   });
 }
